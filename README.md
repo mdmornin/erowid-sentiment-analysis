@@ -6,7 +6,9 @@ substances, reports are pooled into a per-drug corpus and scored with several
 complementary sentiment methods to surface each drug's latent emotional
 signature.
 
-**Open [`report.html`](report.html) in a browser to see the results.** It is a
+**[View the interactive report →](https://mdmornin.github.io/erowid-sentiment-analysis/)**
+(served by GitHub Pages from `report.html`; `index.html` redirects to it). You can
+also download [`report.html`](report.html) and open it locally. It is a
 self-contained page (no network needed) with interactive charts, table views and
 light/dark themes.
 
