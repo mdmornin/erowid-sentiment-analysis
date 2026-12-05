@@ -1,0 +1,7 @@
+requests==2.34.2
+beautifulsoup4==4.15.0
+vaderSentiment==3.3.2
+NRCLex==4.1.0
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1

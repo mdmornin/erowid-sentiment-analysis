@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Raw Erowid content: report text is © Erowid Center and its authors and is
+# not redistributed. Re-create it locally with `python scrape.py`.
+data/cache/
+data/reports*.jsonl
+data/scrape.log
+
+
+# neuro_history/ is its own repository (github.com/mdmornin/neuro-history)
+neuro_history/

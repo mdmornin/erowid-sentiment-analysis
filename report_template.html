@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotional Signatures of Psychoactives</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --mid: #f0efec; --neg: #256abf; --pos: #c43c3c;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --seq-lo: #f0efec; --seq-hi: #184f95;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --mid: #383835; --neg: #3987e5; --pos: #e66767;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --seq-lo: #262624; --seq-hi: #6da7ec;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --mid: #383835; --neg: #3987e5; --pos: #e66767;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --seq-lo: #262624; --seq-hi: #6da7ec;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.lede { color: var(--ink-2); max-width: 760px; font-size: 16px; }
+.muted { color: var(--muted); }
+.sec { margin-top: 44px; }
+.sec > .desc { color: var(--ink-2); max-width: 780px; margin-bottom: 16px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 24px 0; }
+.tile .v { font-size: 30px; font-weight: 600; }
+.tile .l { color: var(--ink-2); font-size: 13px; }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.finding b { display: block; margin-bottom: 4px; }
+.finding { color: var(--ink-2); font-size: 14px; }
+.finding b { color: var(--ink); }
+.scroll { overflow-x: auto; }
+svg { display: block; font-family: inherit; }
+svg text { fill: var(--muted); font-size: 11px; }
+svg .ink { fill: var(--ink); }
+svg .ink2 { fill: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.grad { display: inline-block; width: 140px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 6px; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12); opacity: 0; transition: opacity .08s; max-width: 280px; }
+#tip .k { color: var(--ink-2); }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.multiples .card { padding: 10px 10px 6px; }
+.multiples h3 { font-size: 13px; margin: 0; display: flex; align-items: center; gap: 6px; }
+.profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.profile h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.profile .cls { font-size: 12px; color: var(--muted); font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 10px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--mid); color: var(--ink); }
+.chip.up::before { content: "▲ "; color: var(--pos); }
+.chip.down::before { content: "▼ "; color: var(--neg); }
+.words { font-size: 13px; color: var(--ink-2); }
+.profile .meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
+a { color: var(--s1); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.factor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.factor-grid .card { padding: 12px 14px; font-size: 13px; color: var(--ink-2); }
+.factor-grid b { color: var(--ink); display: flex; align-items: center; gap: 6px; }
+details { margin-top: 12px; font-size: 13px; }
+summary { cursor: pointer; color: var(--ink-2); }
+table { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+.method { color: var(--ink-2); font-size: 14px; }
+.method li { margin-bottom: 6px; }
+.toggle { float: right; font: inherit; font-size: 13px; background: var(--surface); color: var(--ink-2);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+  <button class="toggle" id="themeBtn" type="button">Toggle theme</button>
+  <p class="muted" style="margin:0 0 6px;font-size:13px">Erowid Experience Vault · computational affect analysis</p>
+  <h1>The emotional signatures of psychoactive drugs</h1>
+  <p class="lede" id="lede"></p>
+  <div class="tiles" id="tiles"></div>
+
+  <section class="sec">
+    <h2>Key findings</h2>
+    <p class="desc">Computed from the corpus. Each claim is backed by a chart below.</p>
+    <div class="findings" id="findings"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Emotional signature map</h2>
+    <p class="desc">Each row is a drug's average affect profile, shown as a z-score against the other 17 drugs. Red means the drug's reports use that emotional register more than the average drug, and blue means less. Rows are ordered by hierarchical clustering, so drugs with similar signatures sit together. The first 13 columns are altered-state dimensions from the custom lexicon, the next 8 are Plutchik's basic emotions (NRC lexicon), and the last is overall valence.</p>
+    <div class="legend"><span>Less than average</span><span class="grad" id="divGrad"></span><span>More than average</span><span class="muted">(z, clamped at ±2.5)</span></div>
+    <div class="card scroll"><div id="heatmap"></div></div>
+    <details><summary>Show as table (rate per 1,000 words)</summary><div class="scroll" id="heatTable"></div></details>
+  </section>
+
+  <section class="sec">
+    <h2>Overall valence</h2>
+    <p class="desc">This is the mean sentence-level VADER compound score per report, averaged per drug, with 95% bootstrap intervals. 0 is neutral. The score captures how positively or negatively reports are written, which is not quite the same as how good the drug felt.</p>
+    <div class="legend" id="classLegend1"></div>
+    <div class="card scroll"><div id="valence"></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>Transcendence vs. threat</h2>
+    <p class="desc">Each drug's rate of awe and transcendence language is plotted against its rate of fear, dread, anxiety and paranoia language. Psychedelics tend to sit high on both axes, because the same experience produces both the sublime and the terrifying.</p>
+    <div class="legend" id="classLegend2"></div>
+    <div class="card scroll"><div id="scatter"></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>Emotional arcs</h2>
+    <p class="desc">Each report is cut into ten equal segments from start to end, and the mean VADER valence of each segment is averaged across that drug's reports. The shaded band is the 95% CI, and the gray line is the all-drug average. The shape shows how a narrative typically unfolds, from setup through peak to comedown and reflection.</p>
+    <div class="multiples" id="arcs"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Latent emotional states</h2>
+    <p class="desc">Non-negative matrix factorization (NMF) was run on TF-IDF weights over affective vocabulary only (NRC emotion words plus the altered-state lexicon), with no drug labels. It recovers 8 latent emotional states that recur across the whole corpus. Each report is a mixture of these states, and the bars show each drug's average mixture.</p>
+    <div class="factor-grid" id="factorCards"></div>
+    <div class="card scroll"><div id="factorBars"></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>Drug profiles</h2>
+    <p class="desc">For each drug: its most elevated (▲) and most suppressed (▼) dimensions, and its most distinctive affect words. Distinctive words are ranked by weighted log-odds with an informative Dirichlet prior, z &gt; 1.96, against all other drugs. Each profile links to the Erowid report that loads most strongly on the drug's dominant latent state.</p>
+    <div class="profiles" id="profiles"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Signature similarity</h2>
+    <p class="desc">This is the cosine similarity between drugs' z-scored signatures, in the same clustered order as the signature map. Darker cells mean more similar emotional fingerprints.</p>
+    <div class="card scroll"><div id="simmatrix"></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>Validation against human labels</h2>
+    <p class="desc">Erowid editors file every report under categories such as "Bad Trips" or "Mystical Experiences". If the measures are meaningful, they should track these labels, even though the analysis never saw them. The chart shows the mean NRC valence ratio, (positive − negative) / (positive + negative), per editor category, pooled across all drugs.</p>
+    <div class="card scroll"><div id="validation"></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>Method &amp; limitations</h2>
+    <div class="card method" id="method"></div>
+  </section>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const CLASS_ORDER = ["Psychedelic", "Empathogen", "Dissociative", "Deliriant", "Cannabinoid", "Depressant", "Opioid", "Stimulant"];
+const classOf = d => { const c = DATA.drugs[d].class; return c.startsWith("Atypical") ? "Dissociative" : c; };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const classVar = c => `var(--s${CLASS_ORDER.indexOf(c) + 1})`;
+const drugVar = d => classVar(classOf(d));
+const fmt = (v, p = 2) => (v >= 0 ? "" : "−") + Math.abs(v).toFixed(p);
+const prettyKey = k => k.startsWith("dom_") ? k.slice(4) : k.startsWith("nrc_") ? k[4].toUpperCase() + k.slice(5) : k === "vader_mean" ? "Valence (VADER)" : k === "vader_sd" ? "Volatility" : k;
+const FACTOR_COLORS = [1,2,3,4,5,6,7,8].map(i => `var(--s${i})`);
+const factorName = k => (DATA.factor_labels[k] || {}).name || `State ${k + 1}`;
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+
+// tooltip
+const tip = document.getElementById("tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.opacity = 0;
+function hover(node, html) {
+  node.addEventListener("mousemove", e => showTip(e, typeof html === "function" ? html() : html));
+  node.addEventListener("mouseleave", hideTip);
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("focus", e => { const b = node.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.top }, typeof html === "function" ? html() : html); });
+  node.addEventListener("blur", hideTip);
+}
+
+// color helpers
+function hex2rgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; }
+function divColor(z) { const t = Math.max(-1, Math.min(1, z / 2.5)); return t >= 0 ? mix(css("--mid"), css("--pos"), t) : mix(css("--mid"), css("--neg"), -t); }
+function seqColor(t) { return mix(css("--seq-lo"), css("--seq-hi"), Math.max(0, Math.min(1, t))); }
+
+function classLegend(id) {
+  const used = CLASS_ORDER.filter(c => DATA.drug_order.some(d => classOf(d) === c));
+  document.getElementById(id).innerHTML = used.map(c => `<span><i style="background:${classVar(c)}"></i>${c}</span>`).join("");
+}
+
+// ---------- header ----------
+function header() {
+  const n = DATA.drug_order.length;
+  document.getElementById("lede").textContent =
+    `${DATA.n_reports.toLocaleString()} first-person trip reports covering ${n} substances were scraped from Erowid. Each drug's reports were pooled into a corpus and read by four layers of computational affect analysis: lexicon emotions, altered-state dimensions, sentence-level valence arcs, and unsupervised latent emotional states. The goal is the emotional fingerprint each drug leaves in the way people write about it.`;
+  const tiles = [
+    [DATA.n_reports.toLocaleString(), "trip reports analysed"],
+    [(DATA.n_words / 1e6).toFixed(2) + "M", "words of first-person narrative"],
+    [n, "substances, 8 pharmacological classes"],
+    [DATA.factors.length, "latent emotional states recovered"],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([v, l]) => `<div class="card tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+
+// ---------- findings (data-driven) ----------
+function findings() {
+  const D = DATA.drugs, names = DATA.drug_order;
+  const by = k => [...names].sort((a, b) => D[b].stats[k][0] - D[a].stats[k][0]);
+  const zBy = k => [...names].sort((a, b) => D[b].z[k] - D[a].z[k]);
+  const val = by("vader_mean"), awe = zBy("dom_Awe & Transcendence"), fear = zBy("dom_Fear & Dread"),
+        dis = zBy("dom_Dissociation & Unreality"), crave = zBy("dom_Craving & Compulsion"),
+        love = zBy("dom_Love & Connection"), conf = zBy("dom_Confusion & Delirium"), vol = by("vader_sd");
+  const v = DATA.validation, sec = Object.keys(v).sort((a, b) => v[b].valence_ratio - v[a].valence_ratio);
+  const list = a => a.slice(0, 3).join(", ");
+  const items = [
+    ["Valence spectrum", `${val[0]} reports are written most positively (VADER ${fmt(D[val[0]].stats.vader_mean[0], 3)}), and ${val.at(-1)} reports ${D[val.at(-1)].stats.vader_mean[0] < 0 ? "most negatively" : "least positively"} (${fmt(D[val.at(-1)].stats.vader_mean[0], 3)}).`],
+    ["Transcendence cluster", `Awe and transcendence language peaks in ${list(awe)}. These reports also carry elevated fear for some drugs, so the sublime and the terrifying come together.`],
+    ["Threat signature", `Fear and dread language is most over-represented in ${list(fear)}.`],
+    ["Unreality", `Dissociation and unreality language is the defining register of ${list(dis)}.`],
+    ["Connection", `Love and connection language is most elevated in ${list(love)}.`],
+    ["Compulsion", `Craving and compulsion language singles out ${list(crave)}, where the emotional story is about wanting more rather than what was felt.`],
+    ["Delirium", `Confusion and delirium language is highest for ${list(conf)}.`],
+    ["Volatility", `${vol[0]} and ${vol[1]} show the most volatile sentence-to-sentence valence, swinging hardest between highs and lows.`],
+    ["The measures track human labels", `Across all drugs, "${sec[0]}" reports score the highest valence ratio and "${sec.at(-1)}" the lowest, matching Erowid editors' independent categorization.`],
+  ];
+  document.getElementById("findings").innerHTML = items.map(([h, t]) => `<div class="card finding"><b>${h}</b>${t}</div>`).join("");
+}
+
+// ---------- heatmap ----------
+function heatmap() {
+  const keys = [...DATA.sig_keys.filter(k => k.startsWith("dom_")), ...DATA.sig_keys.filter(k => k.startsWith("nrc_")), "vader_mean"];
+  const rows = DATA.cluster_order, cw = 34, ch = 26, left = 150, top = 150, w = left + keys.length * cw + 90, h = top + rows.length * ch + 10;
+  const svg = el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "Heatmap of emotional signature z-scores by drug" });
+  keys.forEach((k, j) => {
+    const x = left + j * cw + cw / 2;
+    text(svg, x, top - 8, prettyKey(k), { transform: `rotate(-50 ${x} ${top - 8})`, class: "ink2" });
+  });
+  // divider between domain and NRC blocks
+  const nDom = keys.filter(k => k.startsWith("dom_")).length, nNrc = keys.filter(k => k.startsWith("nrc_")).length;
+  rows.forEach((d, i) => {
+    const y = top + i * ch;
+    el("circle", { cx: 12, cy: y + ch / 2, r: 5, fill: drugVar(d) }, svg);
+    text(svg, 24, y + ch / 2 + 4, d, { class: "ink", "font-size": 12 });
+    keys.forEach((k, j) => {
+      const z = DATA.drugs[d].z[k], raw = DATA.drugs[d].stats[k];
+      const r = el("rect", { x: left + j * cw + 1, y: y + 1, width: cw - 2, height: ch - 2, rx: 3, fill: divColor(z) }, svg);
+      const unit = k.startsWith("vader") ? "" : " per 1k words";
+      hover(r, `<b>${d}</b> · ${prettyKey(k)}<br><span class="k">Rate:</span> ${raw[0].toFixed(k.startsWith("vader") ? 3 : 2)}${unit} <span class="k">[${raw[1].toFixed(2)}–${raw[2].toFixed(2)}]</span><br><span class="k">z vs. drugs:</span> ${fmt(z)}`);
+    });
+  });
+  for (const at of [nDom, nDom + nNrc]) el("line", { x1: left + at * cw, x2: left + at * cw, y1: top - 4, y2: h - 6, stroke: css("--surface"), "stroke-width": 4 }, svg);
+  document.getElementById("heatmap").appendChild(svg);
+  document.getElementById("divGrad").style.background = `linear-gradient(90deg, ${css("--neg")}, ${css("--mid")}, ${css("--pos")})`;
+  // table
+  let t = `<table><tr><th>Drug</th><th>n</th>${keys.map(k => `<th>${prettyKey(k)}</th>`).join("")}</tr>`;
+  rows.forEach(d => { t += `<tr><td>${d}</td><td>${DATA.drugs[d].n}</td>${keys.map(k => `<td>${DATA.drugs[d].stats[k][0].toFixed(k.startsWith("vader") ? 3 : 2)}</td>`).join("")}</tr>`; });
+  document.getElementById("heatTable").innerHTML = t + "</table>";
+}
+
+// ---------- valence dot plot ----------
+function valence() {
+  const D = DATA.drugs, rows = [...DATA.drug_order].sort((a, b) => D[b].stats.vader_mean[0] - D[a].stats.vader_mean[0]);
+  const lo = Math.min(0, ...rows.map(d => D[d].stats.vader_mean[1])), hi = Math.max(...rows.map(d => D[d].stats.vader_mean[2]));
+  const left = 150, right = 30, rh = 26, top = 10, W = 760, H = top + rows.length * rh + 30;
+  const x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Mean valence per drug with confidence intervals" });
+  const ticks = 6;
+  for (let i = 0; i <= ticks; i++) {
+    const v = lo + (hi - lo) * i / ticks;
+    el("line", { x1: x(v), x2: x(v), y1: top, y2: H - 24, stroke: css("--grid") }, svg);
+    text(svg, x(v), H - 8, fmt(v, 2), { "text-anchor": "middle" });
+  }
+  el("line", { x1: x(0), x2: x(0), y1: top, y2: H - 24, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+  rows.forEach((d, i) => {
+    const y = top + i * rh + rh / 2, s = D[d].stats.vader_mean;
+    text(svg, left - 12, y + 4, d, { "text-anchor": "end", class: "ink", "font-size": 12 });
+    el("line", { x1: x(s[1]), x2: x(s[2]), y1: y, y2: y, stroke: drugVar(d), "stroke-width": 2, "stroke-linecap": "round", opacity: .55 }, svg);
+    el("circle", { cx: x(s[0]), cy: y, r: 5.5, fill: drugVar(d), stroke: css("--surface"), "stroke-width": 2 }, svg);
+    const hit = el("rect", { x: left, y: y - rh / 2, width: W - left - right, height: rh, fill: "transparent" }, svg);
+    hover(hit, `<b>${d}</b> <span class="k">(${classOf(d)})</span><br>Mean valence ${fmt(s[0], 3)}<br><span class="k">95% CI</span> ${fmt(s[1], 3)} to ${fmt(s[2], 3)}<br><span class="k">n =</span> ${D[d].n} reports`);
+  });
+  document.getElementById("valence").appendChild(svg);
+}
+
+// ---------- awe vs fear scatter ----------
+function scatter() {
+  const D = DATA.drugs, names = DATA.drug_order;
+  const xs = names.map(d => D[d].stats["dom_Awe & Transcendence"][0]);
+  const ys = names.map(d => D[d].stats["dom_Fear & Dread"][0] + D[d].stats["dom_Anxiety & Paranoia"][0]);
+  const pad = (a, b) => [a - (b - a) * .08, b + (b - a) * .12];
+  const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
+  const W = 760, H = 460, L = 56, R = 20, T = 14, B = 46;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Awe versus fear by drug" });
+  for (let i = 0; i <= 5; i++) {
+    const vx = x0 + (x1 - x0) * i / 5, vy = y0 + (y1 - y0) * i / 5;
+    el("line", { x1: X(vx), x2: X(vx), y1: T, y2: H - B, stroke: css("--grid") }, svg);
+    el("line", { x1: L, x2: W - R, y1: Y(vy), y2: Y(vy), stroke: css("--grid") }, svg);
+    text(svg, X(vx), H - B + 16, vx.toFixed(1), { "text-anchor": "middle" });
+    text(svg, L - 8, Y(vy) + 4, vy.toFixed(1), { "text-anchor": "end" });
+  }
+  text(svg, (L + W - R) / 2, H - 6, "Awe & transcendence words per 1,000 →", { "text-anchor": "middle", class: "ink2", "font-size": 12 });
+  text(svg, 14, (T + H - B) / 2, "Fear, dread & anxiety words per 1,000 →", { "text-anchor": "middle", class: "ink2", "font-size": 12, transform: `rotate(-90 14 ${(T + H - B) / 2})` });
+  // simple label collision avoidance
+  const placed = [];
+  names.forEach((d, i) => {
+    const cx = X(xs[i]), cy = Y(ys[i]);
+    const g = el("g", {}, svg);
+    el("circle", { cx, cy, r: 7, fill: drugVar(d), stroke: css("--surface"), "stroke-width": 2 }, g);
+    let ly = cy + 4, lx = cx + 11, anchor = "start";
+    if (lx + d.length * 6.5 > W - R) { lx = cx - 11; anchor = "end"; }
+    for (let k = 0; k < 6 && placed.some(p => Math.abs(p.y - ly) < 13 && Math.abs(p.x - lx) < 90); k++) ly += (k % 2 ? -1 : 1) * 13 * (k + 1);
+    placed.push({ x: lx, y: ly });
+    text(g, lx, ly, d, { "text-anchor": anchor, class: "ink", "font-size": 12 });
+    el("circle", { cx, cy, r: 14, fill: "transparent" }, g);
+    hover(g, `<b>${d}</b> <span class="k">(${classOf(d)})</span><br>Awe: ${xs[i].toFixed(2)} / 1k words<br>Fear + anxiety: ${ys[i].toFixed(2)} / 1k words`);
+  });
+  document.getElementById("scatter").appendChild(svg);
+}
+
+// ---------- arcs ----------
+function arcs() {
+  const D = DATA.drugs, names = DATA.cluster_order;
+  const all = [...Array(10).keys()].map(i => names.reduce((s, d) => s + D[d].arc[i][0], 0) / names.length);
+  let lo = Infinity, hi = -Infinity;
+  names.forEach(d => D[d].arc.forEach(a => { lo = Math.min(lo, a[1]); hi = Math.max(hi, a[2]); }));
+  lo = Math.min(lo, 0); const W = 170, H = 92, L = 4, R = 4, T = 6, B = 6;
+  const X = i => L + i / 9 * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const host = document.getElementById("arcs");
+  names.forEach(d => {
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = `<h3><span class="dot" style="background:${drugVar(d)}"></span>${d}</h3>`;
+    const svg = el("svg", { width: "100%", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Emotional arc for ${d}` });
+    el("line", { x1: L, x2: W - R, y1: Y(0), y2: Y(0), stroke: css("--axis") }, svg);
+    const a = D[d].arc;
+    el("path", { d: a.map((p, i) => `${i ? "L" : "M"}${X(i)},${Y(p[2])}`).join("") + a.slice().reverse().map((p, i) => `L${X(9 - i)},${Y(p[1])}`).join("") + "Z", fill: drugVar(d), opacity: .15 }, svg);
+    el("path", { d: all.map((v, i) => `${i ? "L" : "M"}${X(i)},${Y(v)}`).join(""), fill: "none", stroke: css("--muted"), "stroke-width": 1.5, opacity: .8 }, svg);
+    el("path", { d: a.map((p, i) => `${i ? "L" : "M"}${X(i)},${Y(p[0])}`).join(""), fill: "none", stroke: drugVar(d), "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    a.forEach((p, i) => {
+      const hit = el("rect", { x: X(i) - (W / 20), y: 0, width: W / 10, height: H, fill: "transparent" }, svg);
+      hover(hit, `<b>${d}</b> · segment ${i + 1}/10<br>Valence ${fmt(p[0], 3)} <span class="k">[${fmt(p[1], 3)}, ${fmt(p[2], 3)}]</span><br><span class="k">All-drug avg:</span> ${fmt(all[i], 3)}`);
+    });
+    card.appendChild(svg);
+    const cap = document.createElement("div"); cap.className = "muted"; cap.style.cssText = "font-size:11px;display:flex;justify-content:space-between";
+    cap.innerHTML = "<span>start</span><span>end</span>"; card.appendChild(cap);
+    host.appendChild(card);
+  });
+}
+
+// ---------- latent factors ----------
+function factors() {
+  document.getElementById("factorCards").innerHTML = DATA.factors.map((f, k) =>
+    `<div class="card"><b><span class="dot" style="background:${FACTOR_COLORS[k]};border-radius:3px"></span>${factorName(k)}</b>
+     <div style="margin:4px 0 6px">${(DATA.factor_labels[k] || {}).desc || ""}</div>
+     <div class="muted">${f.top_words.slice(0, 10).join(" · ")}</div></div>`).join("");
+  const D = DATA.drugs, rows = DATA.cluster_order, left = 150, W = 760, rh = 26, H = rows.length * rh + 30;
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Latent emotional state mixture per drug" });
+  const bw = W - left - 20;
+  rows.forEach((d, i) => {
+    const y = i * rh + 3, f = D[d].factors, tot = f.reduce((a, b) => a + b, 0);
+    text(svg, left - 12, y + rh / 2 + 1, d, { "text-anchor": "end", class: "ink", "font-size": 12 });
+    let x = left;
+    f.forEach((v, k) => {
+      const w = v / tot * bw;
+      const r = el("rect", { x: x + 1, y, width: Math.max(0, w - 2), height: rh - 8, rx: 3, fill: FACTOR_COLORS[k] }, svg);
+      hover(r, `<b>${d}</b><br>${factorName(k)}: ${(v / tot * 100).toFixed(1)}%`);
+      x += w;
+    });
+  });
+  [0, .25, .5, .75, 1].forEach(t => text(svg, left + t * bw, H - 6, `${t * 100}%`, { "text-anchor": "middle" }));
+  document.getElementById("factorBars").appendChild(svg);
+}
+
+// ---------- profiles ----------
+function profiles() {
+  const D = DATA.drugs;
+  document.getElementById("profiles").innerHTML = DATA.cluster_order.map(d => {
+    const p = D[d], ex = p.exemplar;
+    const secs = p.sections.slice(0, 3).map(s => `${s[0]} (${s[1]})`).join(", ");
+    return `<div class="card profile">
+      <h3><span class="dot" style="background:${drugVar(d)}"></span>${d} <span class="cls">${p.class}</span></h3>
+      <div class="chips">${p.top_up.map(k => `<span class="chip up">${prettyKey(k)}</span>`).join("")}${p.top_down.map(k => `<span class="chip down">${prettyKey(k)}</span>`).join("")}</div>
+      <div class="words"><b style="color:var(--ink);font-weight:600">Distinctive emotion-lexicon words:</b> ${p.distinctive.map(w => w[0]).join(", ") || "<span class='muted'>none significant</span>"}</div>
+      <div class="meta">${p.n} reports · ${(p.words / 1000).toFixed(0)}k words · dominant state: ${factorName(p.factors.indexOf(Math.max(...p.factors)))}<br>
+      Exemplar: <a href="https://erowid.org/experiences/exp.php?ID=${ex.id}" target="_blank" rel="noopener">${ex.title.replace(/</g, "&lt;")}</a></div>
+    </div>`;
+  }).join("");
+}
+
+// ---------- similarity ----------
+function similarity() {
+  const order = DATA.cluster_order, idx = order.map(d => DATA.drug_order.indexOf(d)), S = DATA.similarity;
+  const c = 30, left = 150, top = 110, W = left + order.length * c + 10, H = top + order.length * c + 10;
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Similarity matrix of drug signatures" });
+  order.forEach((d, j) => {
+    const x = left + j * c + c / 2;
+    text(svg, x, top - 8, d, { transform: `rotate(-55 ${x} ${top - 8})`, class: "ink2" });
+    text(svg, left - 10, top + j * c + c / 2 + 4, d, { "text-anchor": "end", class: "ink", "font-size": 12 });
+  });
+  order.forEach((a, i) => order.forEach((b, j) => {
+    const s = S[idx[i]][idx[j]];
+    const r = el("rect", { x: left + j * c + 1, y: top + i * c + 1, width: c - 2, height: c - 2, rx: 3, fill: i === j ? css("--grid") : seqColor((s + .2) / 1.0) }, svg);
+    if (i !== j) hover(r, `<b>${a}</b> ↔ <b>${b}</b><br>Cosine similarity ${fmt(s, 2)}`);
+  }));
+  document.getElementById("simmatrix").appendChild(svg);
+}
+
+// ---------- validation ----------
+function validation() {
+  const V = DATA.validation, rows = Object.keys(V).sort((a, b) => V[b].valence_ratio - V[a].valence_ratio);
+  const vals = rows.map(r => V[r].valence_ratio), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const left = 200, W = 760, rh = 28, H = rows.length * rh + 30, X = v => left + (v - lo) / (hi - lo) * (W - left - 60);
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Valence by Erowid category" });
+  rows.forEach((r, i) => {
+    const y = i * rh + 4, v = V[r].valence_ratio;
+    text(svg, left - 12, y + rh / 2, r, { "text-anchor": "end", class: "ink", "font-size": 12 });
+    const x0 = X(Math.min(0, v)), w = Math.abs(X(v) - X(0));
+    const bar = el("rect", { x: x0, y, width: Math.max(w, 1), height: rh - 10, rx: 4, fill: v >= 0 ? "var(--s1)" : "var(--s8)" }, svg);
+    text(svg, v >= 0 ? X(v) + 6 : X(v) - 6, y + rh / 2, fmt(v, 3), { "text-anchor": v >= 0 ? "start" : "end", class: "ink2" });
+    hover(bar, `<b>${r}</b> <span class="k">(n = ${V[r].n})</span><br>Valence ratio ${fmt(v, 3)}<br>VADER mean ${fmt(V[r].vader_mean, 3)}<br>Awe ${V[r].awe.toFixed(2)} · Fear ${V[r].fear.toFixed(2)} per 1k`);
+  });
+  el("line", { x1: X(0), x2: X(0), y1: 0, y2: H - 22, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
+  document.getElementById("validation").appendChild(svg);
+}
+
+function method() {
+  const ns = DATA.drug_order.map(d => DATA.drugs[d].n), nMin = Math.min(...ns), nMax = Math.max(...ns);
+  const lex = Object.entries(DATA.domain_lexicon).map(([k, v]) => `<b>${k}:</b> <span class="muted">${v.split(" ").slice(0, 12).join(" ")}…</span>`).join("<br>");
+  document.getElementById("method").innerHTML = `<ol>
+  <li><b>Collection.</b> For each substance, every report ID was listed from its Erowid Experience Vault category listings (General, First Times, Bad Trips, Mystical Experiences, …). "Combinations", "What Was in That?" and "Preparation / Recipes" were excluded. Reports were then sampled uniformly at random from that full pool, so each drug's sample mirrors the real mix of its categories. Only single-substance reports with at least 150 words were kept, up to 150 per drug (${nMin}–${nMax} per drug in the end; some substances have fewer eligible reports).</li>
+  <li><b>Lexicon emotions.</b> NRC Emotion Lexicon (Mohammad &amp; Turney) for Plutchik's eight emotions plus positive/negative, with light suffix stemming. Drug-jargon words that NRC tags emotionally (e.g. "high", "trip", "dose") were removed. Reported as hits per 1,000 tokens.</li>
+  <li><b>Altered-state dimensions.</b> A custom 13-dimension lexicon of prefix stems targeting affect that general-purpose lexicons miss (awe, dissociation, delirium, craving, somatic distress…).<br><details><summary>Show lexicon seeds</summary><div style="margin-top:6px">${lex}</div></details></li>
+  <li><b>Valence &amp; arcs.</b> VADER compound score per sentence. A report's valence is the mean, its volatility is the standard deviation, and its arc is the mean across ten equal narrative segments. Drug-level intervals are 1,000-sample bootstrap 95% CIs.</li>
+  <li><b>Signatures.</b> Each feature was z-scored across the drug means, and drugs were clustered by average-linkage cosine distance.</li>
+  <li><b>Latent states.</b> TF-IDF over affective vocabulary only (sublinear tf, min_df 5, max_df 0.6), factorized with NMF (k = 8, NNDSVDa init). Factor names were assigned by reading each factor's top-loading words. Because NRC tags some procedural words emotionally (e.g. "needle", "snort"), two factors partly capture route-of-use vocabulary as well as feeling.</li>
+  <li><b>Distinctive words.</b> Weighted log-odds ratio with an informative Dirichlet prior (Monroe, Colaresi &amp; Quinn, 2008), z &gt; 1.96.</li>
+  </ol>
+  <p><b>Limitations.</b> Erowid reports are self-selected, written retrospectively and accepted by editors, so they are not a random sample of everyone's experiences. Drugs differ in how often their reports land in dramatic categories, and because sampling follows the real category mix, that difference is part of each drug's signature. Lexicon methods count words, not meaning: negation, sarcasm and reported speech ("my friend was terrified") are only partly handled (VADER handles negation, the lexicons do not). With ${nMin}–${nMax} reports per drug, differences between neighbouring drugs are sometimes within the confidence intervals. The clear contrasts between drug classes are more reliable than the exact rankings. This is a descriptive text analysis, not evidence about safety or effects.</p>
+  <p class="muted">Source data © Erowid Center (erowid.org). Report text is not reproduced here; exemplars link to the original reports.</p>`;
+}
+
+function renderAll() {
+  for (const id of ["heatmap", "valence", "scatter", "arcs", "factorBars", "simmatrix", "validation"]) document.getElementById(id).innerHTML = "";
+  header(); findings(); classLegend("classLegend1"); classLegend("classLegend2");
+  heatmap(); valence(); scatter(); arcs(); factors(); profiles(); similarity(); validation(); method();
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  renderAll();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+renderAll();
+</script>
+</body>
+</html>
