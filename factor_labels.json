@@ -1,10 +1,10 @@
 {
- "0": {"name": "Cosmic revelation", "desc": "Infinity, death and meaning: the existential, ego-dissolving register where awe and fear blur together."},
- "1": {"name": "Stimulant craving", "desc": "Snorting, numbness, racing and the pull to redose. Partly carries route-of-use vocabulary."},
- "2": {"name": "Bodily ambivalence", "desc": "Pleasant relaxation braided with nausea, dizziness and hangover: the body as the site of the experience."},
- "3": {"name": "Social turbulence", "desc": "Friends, siblings, getting scared and things going wrong: chaotic, interpersonal trouble."},
- "4": {"name": "Dependence & low mood", "desc": "Withdrawal, tolerance, depression and anxiety: the long arc of habitual use."},
- "5": {"name": "Love & spiritual healing", "desc": "Ceremony, beauty, love and healing: warm, meaningful, connective transcendence."},
- "6": {"name": "Injection & habit", "desc": "Needles, scoring and addiction. Strongly procedural, with love and despair interleaved."},
- "7": {"name": "Pain & relief", "desc": "Chronic pain, headaches and surgery: the medicinal frame, where the drug is judged by what it relieves."}
+ "0": {"name": "Spiritual transcendence", "desc": "Universe, ego, death and ceremony: the profound, meaning-laden register where awe and fear sit side by side."},
+ "1": {"name": "Joyful connection", "desc": "Happy, fun, laughing, loved, dancing together: warm, social euphoria."},
+ "2": {"name": "Dread & crisis", "desc": "Scared, dying, hell, horrible, sick: the acute bad trip or medical emergency."},
+ "3": {"name": "Bodily ambivalence", "desc": "Pleasant relaxation braided with nausea, dizziness and hangover: the body as the site of the experience."},
+ "4": {"name": "Strangeness & unreality", "desc": "Visions, dreams, hallucinations and sudden weirdness: the perceptual uncanny, more bewildering than frightening."},
+ "5": {"name": "Stimulant craving", "desc": "Lines, numbness, euphoria and the pull to redose. Partly carries route-of-use vocabulary."},
+ "6": {"name": "Dependence & withdrawal", "desc": "Addiction, tolerance, withdrawal and depression: the long arc of habitual use. Partly procedural (needles)."},
+ "7": {"name": "Social mishaps", "desc": "Friends, falling, getting lost, watching each other: the messy, interpersonal side of intoxication."}
 }

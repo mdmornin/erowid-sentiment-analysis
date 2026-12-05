@@ -444,7 +444,8 @@ function validation() {
     text(svg, left - 12, y + rh / 2, r, { "text-anchor": "end", class: "ink", "font-size": 12 });
     const x0 = X(Math.min(0, v)), w = Math.abs(X(v) - X(0));
     const bar = el("rect", { x: x0, y, width: Math.max(w, 1), height: rh - 10, rx: 4, fill: v >= 0 ? "var(--s1)" : "var(--s8)" }, svg);
-    text(svg, v >= 0 ? X(v) + 6 : X(v) - 6, y + rh / 2, fmt(v, 3), { "text-anchor": v >= 0 ? "start" : "end", class: "ink2" });
+    // negative values label to the right of the zero line so they never collide with category names
+    text(svg, v >= 0 ? X(v) + 6 : X(0) + 6, y + rh / 2, fmt(v, 3), { class: "ink2" });
     hover(bar, `<b>${r}</b> <span class="k">(n = ${V[r].n})</span><br>Valence ratio ${fmt(v, 3)}<br>VADER mean ${fmt(V[r].vader_mean, 3)}<br>Awe ${V[r].awe.toFixed(2)} · Fear ${V[r].fear.toFixed(2)} per 1k`);
   });
   el("line", { x1: X(0), x2: X(0), y1: 0, y2: H - 22, stroke: css("--axis"), "stroke-width": 1.5 }, svg);
