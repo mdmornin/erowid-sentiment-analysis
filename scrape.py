@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 BASE = "https://erowid.org/experiences/"
 HEADERS = {"User-Agent": "Mozilla/5.0 (erowid-sentiment research script)"}
 DELAY = 4.0  # seconds between network requests (slowed after a 403 at 1.5s)
-PER_DRUG = 150
+PER_DRUG = 250
 SEED = 42
 
 # slug on Erowid -> (display name, pharmacological class)
@@ -42,6 +42,23 @@ DRUGS = {
     "Kratom": ("Kratom", "Opioid"),
     "Cocaine": ("Cocaine", "Stimulant"),
     "Methamphetamine": ("Methamphetamine", "Stimulant"),
+    # second batch (Dec 2026), each mapped onto one of the same 8 classes
+    "2CB": ("2C-B", "Psychedelic"),
+    "5MeODMT": ("5-MeO-DMT", "Psychedelic"),
+    "Morning_Glory": ("Morning Glory (LSA)", "Psychedelic"),
+    "Peyote": ("Peyote", "Psychedelic"),
+    "Ibogaine": ("Ibogaine", "Psychedelic"),
+    "MDA": ("MDA", "Empathogen"),
+    "PCP": ("PCP", "Dissociative"),
+    "Methoxetamine": ("Methoxetamine", "Dissociative"),
+    "Diphenhydramine": ("Diphenhydramine", "Deliriant"),
+    "Cannabinoid_Receptor_Agonists": ("Synthetic Cannabinoids", "Cannabinoid"),
+    "GHB": ("GHB", "Depressant"),
+    "Pharms_Alprazolam": ("Alprazolam", "Depressant"),
+    "Oxycodone": ("Oxycodone", "Opioid"),
+    "Pharms_Tramadol": ("Tramadol", "Opioid"),
+    "Amphetamines": ("Amphetamines", "Stimulant"),
+    "Pharms_Methylphenidate": ("Methylphenidate", "Stimulant"),
 }
 # Category listings to sample from, most specific first (a report filed under several
 # keeps the first). Combinations, What Was in That? and Preparation / Recipes are left

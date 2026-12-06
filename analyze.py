@@ -102,7 +102,9 @@ NRC_STOP = {"high", "drug", "trip", "dose", "pill", "smoke", "weed", "alcohol", 
             "festival", "explain", "experiment", "daily", "father", "couch", "fire", "stomach",
             "doctor", "police", "hospital", "medical", "outside", "tripping", "happening", "leave",
             "immediately", "experienced", "present", "needed", "need", "prepared", "white", "green",
-            "red", "black", "late", "money", "car", "food", "case", "bed", "room"}
+            "red", "black", "late", "money", "car", "food", "case", "bed", "room",
+            # product and preparation words (e.g. "Heavenly Blue" morning glory seeds)
+            "glory", "heavenly", "grinder", "crushed", "seeds", "seed"}
 
 
 def main():

@@ -1,7 +1,7 @@
 # Emotional signatures of psychoactive drugs
 
 A computational affect analysis of first-person trip reports from the
-[Erowid Experience Vault](https://erowid.org/experiences/). For each of 18
+[Erowid Experience Vault](https://erowid.org/experiences/). For each of 34
 substances, reports are pooled into a per-drug corpus and scored with several
 complementary sentiment methods to surface each drug's latent emotional
 signature.
@@ -42,7 +42,7 @@ report.html           the built report
 ```bash
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # Windows; use .venv/bin/python elsewhere
-.venv/Scripts/python scrape.py 150      # max reports per drug; slow by design (4 s between requests)
+.venv/Scripts/python scrape.py 250      # max reports per drug; slow by design (4 s between requests)
 .venv/Scripts/python analyze.py
 .venv/Scripts/python build_report.py
 ```

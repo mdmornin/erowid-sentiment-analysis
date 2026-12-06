@@ -108,7 +108,7 @@ th:first-child, td:first-child { text-align: left; }
 
   <section class="sec">
     <h2>Emotional signature map</h2>
-    <p class="desc">Each row is a drug's average affect profile, shown as a z-score against the other 17 drugs. Red means the drug's reports use that emotional register more than the average drug, and blue means less. Rows are ordered by hierarchical clustering, so drugs with similar signatures sit together. The first 13 columns are altered-state dimensions from the custom lexicon, the next 8 are Plutchik's basic emotions (NRC lexicon), and the last is overall valence.</p>
+    <p class="desc">Each row is a drug's average affect profile, shown as a z-score against all the other drugs. Red means the drug's reports use that emotional register more than the average drug, and blue means less. Rows are ordered by hierarchical clustering, so drugs with similar signatures sit together. The first 13 columns are altered-state dimensions from the custom lexicon, the next 8 are Plutchik's basic emotions (NRC lexicon), and the last is overall valence.</p>
     <div class="legend"><span>Less than average</span><span class="grad" id="divGrad"></span><span>More than average</span><span class="muted">(z, clamped at ±2.5)</span></div>
     <div class="card scroll"><div id="heatmap"></div></div>
     <details><summary>Show as table (rate per 1,000 words)</summary><div class="scroll" id="heatTable"></div></details>
@@ -317,7 +317,7 @@ function scatter() {
   const ys = names.map(d => D[d].stats["dom_Fear & Dread"][0] + D[d].stats["dom_Anxiety & Paranoia"][0]);
   const pad = (a, b) => [a - (b - a) * .08, b + (b - a) * .12];
   const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
-  const W = 760, H = 460, L = 56, R = 20, T = 14, B = 46;
+  const W = 760, H = 600, L = 56, R = 20, T = 14, B = 46;
   const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
   const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Awe versus fear by drug" });
   for (let i = 0; i <= 5; i++) {
@@ -329,21 +329,42 @@ function scatter() {
   }
   text(svg, (L + W - R) / 2, H - 6, "Awe & transcendence words per 1,000 →", { "text-anchor": "middle", class: "ink2", "font-size": 12 });
   text(svg, 14, (T + H - B) / 2, "Fear, dread & anxiety words per 1,000 →", { "text-anchor": "middle", class: "ink2", "font-size": 12, transform: `rotate(-90 14 ${(T + H - B) / 2})` });
-  // simple label collision avoidance
-  const placed = [];
-  names.forEach((d, i) => {
-    const cx = X(xs[i]), cy = Y(ys[i]);
-    const g = el("g", {}, svg);
-    el("circle", { cx, cy, r: 7, fill: drugVar(d), stroke: css("--surface"), "stroke-width": 2 }, g);
-    let ly = cy + 4, lx = cx + 11, anchor = "start";
-    if (lx + d.length * 6.5 > W - R) { lx = cx - 11; anchor = "end"; }
-    for (let k = 0; k < 6 && placed.some(p => Math.abs(p.y - ly) < 13 && Math.abs(p.x - lx) < 90); k++) ly += (k % 2 ? -1 : 1) * 13 * (k + 1);
-    placed.push({ x: lx, y: ly });
-    text(g, lx, ly, d, { "text-anchor": anchor, class: "ink", "font-size": 12 });
-    el("circle", { cx, cy, r: 14, fill: "transparent" }, g);
-    hover(g, `<b>${d}</b> <span class="k">(${classOf(d)})</span><br>Awe: ${xs[i].toFixed(2)} / 1k words<br>Fear + anxiety: ${ys[i].toFixed(2)} / 1k words`);
-  });
+  // dots first, then labels placed greedily around them without overlapping any dot or label
   document.getElementById("scatter").appendChild(svg);
+  const pts = names.map((d, i) => ({ d, i, cx: X(xs[i]), cy: Y(ys[i]) }));
+  const groups = pts.map(p => {
+    const g = el("g", {}, svg);
+    el("circle", { cx: p.cx, cy: p.cy, r: 7, fill: drugVar(p.d), stroke: css("--surface"), "stroke-width": 2 }, g);
+    el("circle", { cx: p.cx, cy: p.cy, r: 14, fill: "transparent" }, g);
+    hover(g, `<b>${p.d}</b> <span class="k">(${classOf(p.d)})</span><br>Awe: ${xs[p.i].toFixed(2)} / 1k words<br>Fear + anxiety: ${ys[p.i].toFixed(2)} / 1k words`);
+    return g;
+  });
+  const boxes = pts.map(p => ({ x0: p.cx - 9, x1: p.cx + 9, y0: p.cy - 9, y1: p.cy + 9 }));
+  const hits = b => b.x0 < L || b.x1 > W - R || b.y0 < T || b.y1 > H - B ||
+    boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+  const dirs = [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 1], [-1, -1], [-1, 1]];
+  // isolated points first, so crowded ones fall back to leader lines rather than stealing space
+  const crowd = p => pts.filter(q => Math.hypot(q.cx - p.cx, q.cy - p.cy) < 60).length;
+  const hidden = [];
+  [...pts].sort((a, b) => crowd(a) - crowd(b)).forEach(p => {
+    const t = text(groups[p.i], 0, 0, p.d, { class: "ink", "font-size": 12 });
+    const w = t.getComputedTextLength(), h = 13;
+    for (const dist of [11, 26, 42, 60]) {
+      for (const [dx, dy] of dirs) {
+        const ax = p.cx + dx * dist, ay = p.cy + dy * dist;
+        const x0 = dx > 0 ? ax : dx < 0 ? ax - w : ax - w / 2;
+        const y0 = dy > 0 ? ay : dy < 0 ? ay - h : ay - h / 2;
+        const b = { x0: x0 - 2, x1: x0 + w + 2, y0, y1: y0 + h };
+        if (hits(b)) continue;
+        t.setAttribute("x", x0); t.setAttribute("y", y0 + h - 3);
+        if (dist > 11) el("line", { x1: p.cx + dx * 9, y1: p.cy + dy * 9, x2: ax - dx * 2, y2: ay - dy * 2, stroke: css("--axis"), "stroke-width": 1 }, groups[p.i]);
+        boxes.push(b);
+        return;
+      }
+    }
+    t.remove(); hidden.push(p.d);
+  });
+  if (hidden.length) text(svg, W - R, T + 12, `Unlabeled (hover the dots): ${hidden.join(", ")}`, { "text-anchor": "end", "font-size": 11 });
 }
 
 // ---------- arcs ----------

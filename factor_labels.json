@@ -1,10 +1,10 @@
 {
- "0": {"name": "Spiritual transcendence", "desc": "Universe, ego, death and ceremony: the profound, meaning-laden register where awe and fear sit side by side."},
- "1": {"name": "Joyful connection", "desc": "Happy, fun, laughing, loved, dancing together: warm, social euphoria."},
- "2": {"name": "Dread & crisis", "desc": "Scared, dying, hell, horrible, sick: the acute bad trip or medical emergency."},
- "3": {"name": "Bodily ambivalence", "desc": "Pleasant relaxation braided with nausea, dizziness and hangover: the body as the site of the experience."},
- "4": {"name": "Strangeness & unreality", "desc": "Visions, dreams, hallucinations and sudden weirdness: the perceptual uncanny, more bewildering than frightening."},
- "5": {"name": "Stimulant craving", "desc": "Lines, numbness, euphoria and the pull to redose. Partly carries route-of-use vocabulary."},
- "6": {"name": "Dependence & withdrawal", "desc": "Addiction, tolerance, withdrawal and depression: the long arc of habitual use. Partly procedural (needles)."},
- "7": {"name": "Social mishaps", "desc": "Friends, falling, getting lost, watching each other: the messy, interpersonal side of intoxication."}
+ "0": {"name": "Strangeness & unreality", "desc": "Visions, dreams, hallucinations and sudden weirdness: the perceptual uncanny, more bewildering than frightening."},
+ "1": {"name": "Bodily ambivalence", "desc": "Pleasant relaxation and euphoria braided with nausea and hangover: the body as the site of the experience."},
+ "2": {"name": "Joyful connection", "desc": "Friends, fun, laughing, ecstasy, together: warm, social euphoria."},
+ "3": {"name": "Spiritual transcendence", "desc": "Universe, ego, death, journey and love: the profound, meaning-laden register where awe and fear sit side by side."},
+ "4": {"name": "Dread & crisis", "desc": "Scared, dying, hell, panic, horrible: the acute bad trip or medical emergency."},
+ "5": {"name": "Stimulant craving", "desc": "Lines, numbness, binges and the pull to redose. Partly carries route-of-use vocabulary."},
+ "6": {"name": "Dependence & withdrawal", "desc": "Addiction, tolerance, withdrawal and depression: the long arc of habitual use."},
+ "7": {"name": "Pain & relief", "desc": "Chronic pain, surgery and headaches: the medicinal frame, where the drug is judged by what it relieves."}
 }
