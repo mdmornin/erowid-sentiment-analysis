@@ -12,3 +12,6 @@ data/scrape.log
 
 # neuro_history/ is its own repository (github.com/mdmornin/neuro-history)
 neuro_history/
+
+# Embeddings and UMAP intermediates for the map (rebuild with mapdata.py)
+data/work/

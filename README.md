@@ -21,6 +21,7 @@ light/dark themes.
 | Valence & arcs | [VADER](https://github.com/cjhutto/vaderSentiment) per sentence: mean, volatility, 10-segment narrative arc | scores with bootstrap 95% CIs |
 | Latent states | NMF (k = 8) on TF-IDF over affective vocabulary only | per-report mixture of 8 emotional states |
 | Distinctive words | Weighted log-odds with informative Dirichlet prior (Monroe et al., 2008) | top words per drug, z > 1.96 |
+| Map of experiences | all-mpnet-base-v2 embeddings with drug names masked, then UMAP | animated map of every report, plus nearest-neighbour statistics |
 | Validation | Measures vs. Erowid editors' categories (Bad Trips, Mystical Experiences, …) | sanity check the scores track human labels |
 
 Drugs are compared on z-scored signatures and clustered by cosine distance.
@@ -30,10 +31,13 @@ Drugs are compared on z-scored signatures and clustered by cosine distance.
 ```
 scrape.py             collect report IDs per drug, sample, fetch, keep single-substance reports
 analyze.py            all scoring, latent factors and validation -> data/analysis.json
-build_report.py       inject data/analysis.json into report_template.html -> report.html
+mapdata.py            embeddings, UMAP layouts and outlines for the map -> data/map.json
+map.js                the animated map (canvas), inlined into the report
+build_report.py       inject data/analysis.json, data/map.json and map.js into report_template.html -> report.html
 report_template.html  the report page (vanilla JS + SVG, no dependencies)
 factor_labels.json    human-readable names for the 8 latent factors (assigned after reading top words)
 data/analysis.json    aggregate results (scores, IDs, titles; no report text)
+data/map.json         map coordinates and outlines (no report text)
 report.html           the built report
 ```
 
@@ -45,6 +49,16 @@ python -m venv .venv
 .venv/Scripts/python scrape.py 250      # max reports per drug; slow by design (4 s between requests)
 .venv/Scripts/python analyze.py
 .venv/Scripts/python build_report.py
+```
+
+The map needs a CUDA GPU and `requirements-map.txt`. `data/map.json` is committed, so this is only needed
+when the reports change (about 5 minutes; `umap10` and `loose` can run side by side):
+
+```bash
+.venv/Scripts/python mapdata.py embed
+.venv/Scripts/python mapdata.py umap10
+.venv/Scripts/python mapdata.py loose
+.venv/Scripts/python mapdata.py build
 ```
 
 `scrape.py` caches every page under `data/cache/`, so re-runs only fetch what is

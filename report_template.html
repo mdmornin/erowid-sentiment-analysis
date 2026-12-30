@@ -89,6 +89,18 @@ th:first-child, td:first-child { text-align: left; }
 .method li { margin-bottom: 6px; }
 .toggle { float: right; font: inherit; font-size: 13px; background: var(--surface); color: var(--ink-2);
   border: 1px solid var(--ring); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; align-items: center; }
+#classBar { gap: 6px; } .grp { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.chipbtn, #mapDrug { font: inherit; font-size: 13px; background: var(--surface); color: var(--ink-2); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.mapwrap { position: relative; padding: 0; overflow: hidden; } .mapwrap canvas { width: 100%; display: block; }
+.zoom { position: absolute; top: 10px; right: 10px; display: grid; gap: 4px; }
+.zoom button { width: 30px; height: 30px; font-size: 16px; line-height: 1; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+#mapCap { position: absolute; left: 12px; bottom: 12px; max-width: min(440px, calc(100% - 24px)); background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+#mapCap[hidden], #mapBarline[hidden] { display: none; } #mapCap .k { color: var(--ink-2); font-size: 12.5px; }
+.caprow { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; } #mapBarline { flex: 1; height: 3px; background: var(--grid); border-radius: 2px; overflow: hidden; }
+#mapProg { height: 100%; background: var(--s1); transform-origin: 0 0; transform: scaleX(0); }
+@media (max-width: 600px) { #mapCap { position: static; max-width: none; border-width: 1px 0 0; border-radius: 0; box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -104,6 +116,17 @@ th:first-child, td:first-child { text-align: left; }
     <h2>Key findings</h2>
     <p class="desc">Computed from the corpus. Each claim is backed by a chart below.</p>
     <div class="findings" id="findings"></div>
+  </section>
+
+  <section class="sec" id="mapSec">
+    <h2>Map of experiences</h2>
+    <p class="desc">Each dot is one trip report, and similar reports sit close together. Drug names were hidden from the language model, so reports are placed by what happens in them. Take the tour, drift from report to report, or click a dot for a link to the original.</p>
+    <div class="bar" id="mapBar"></div><div class="bar" id="classBar"></div><div class="legend" id="mapLegend"></div>
+    <div class="card mapwrap"><canvas id="map" role="img" aria-label="Animated map of trip reports, with drug classes outlined"></canvas>
+      <div class="zoom"><button type="button" data-z="+" aria-label="Zoom in">+</button><button type="button" data-z="-" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole map">⤢</button></div>
+      <div id="mapCap" hidden><div id="mapText" aria-live="polite"></div><div class="caprow"><div id="mapBarline"><div id="mapProg"></div></div><button class="chipbtn" type="button" id="mapNext" data-x="next">Next</button><button class="chipbtn" type="button" data-x="stop">Close</button></div></div></div>
+    <p class="desc" id="mapStat" style="margin:12px 0 6px"></p>
+    <p class="muted" style="font-size:12.5px"><b>How to read it:</b> "Loose" is a single UMAP pass and shows how much the drugs blend. "Clustered" applies UMAP twice, which pulls neighbours together. No drug labels were used in either, but the gaps look cleaner than they really are. Overlapping outlines are real. Distances between far-apart islands mean little.</p>
   </section>
 
   <section class="sec">
@@ -484,15 +507,18 @@ function method() {
   <li><b>Signatures.</b> Each feature was z-scored across the drug means, and drugs were clustered by average-linkage cosine distance.</li>
   <li><b>Latent states.</b> TF-IDF over affective vocabulary only (sublinear tf, min_df 5, max_df 0.6), factorized with NMF (k = 8, NNDSVDa init). Factor names were assigned by reading each factor's top-loading words. Because NRC tags some procedural words emotionally (e.g. "needle", "snort"), two factors partly capture route-of-use vocabulary as well as feeling.</li>
   <li><b>Distinctive words.</b> Weighted log-odds ratio with an informative Dirichlet prior (Monroe, Colaresi &amp; Quinn, 2008), z &gt; 1.96.</li>
+  <li><b>Map of experiences.</b> Each report's first 2,000 words were embedded with all-mpnet-base-v2 after replacing drug names, brands and common slang with "the drug". Writing style (tense, length, punctuation) was regressed out, then UMAP placed the reports in two dimensions. "Clustered" is a second UMAP of a 10-dimensional UMAP. Masking is not perfect: rarer slang and giveaways such as doses, equipment and preparation remain, and they help some drugs group together. ${DATA.map.i.length.toLocaleString()} dots are shown because ${DATA.n_reports - DATA.map.i.length} reports are listed under two drugs.</li>
   </ol>
   <p><b>Limitations.</b> Erowid reports are self-selected, written retrospectively and accepted by editors, so they are not a random sample of everyone's experiences. Drugs differ in how often their reports land in dramatic categories, and because sampling follows the real category mix, that difference is part of each drug's signature. Lexicon methods count words, not meaning: negation, sarcasm and reported speech ("my friend was terrified") are only partly handled (VADER handles negation, the lexicons do not). With ${nMin}–${nMax} reports per drug, differences between neighbouring drugs are sometimes within the confidence intervals. The clear contrasts between drug classes are more reliable than the exact rankings. This is a descriptive text analysis, not evidence about safety or effects.</p>
   <p class="muted">Source data © Erowid Center (erowid.org). Report text is not reproduced here; exemplars link to the original reports.</p>`;
 }
 
+/*__MAP__*/
+
 function renderAll() {
   for (const id of ["heatmap", "valence", "scatter", "arcs", "factorBars", "simmatrix", "validation"]) document.getElementById(id).innerHTML = "";
   header(); findings(); classLegend("classLegend1"); classLegend("classLegend2");
-  heatmap(); valence(); scatter(); arcs(); factors(); profiles(); similarity(); validation(); method();
+  heatmap(); valence(); scatter(); arcs(); factors(); profiles(); similarity(); validation(); method(); TripMap.refresh();
 }
 document.getElementById("themeBtn").addEventListener("click", () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -501,6 +527,7 @@ document.getElementById("themeBtn").addEventListener("click", () => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
 renderAll();
+TripMap.watch();
 </script>
 </body>
 </html>
